@@ -42,7 +42,7 @@ export function parseObservationsJSON(json: unknown): Observation[] {
 /** CSV simples com cabeçalho: indicador,ano,uf,rede,valor[,municipio,modalidade] */
 export function parseObservationsCSV(csv: string): Observation[] {
   const [head, ...lines] = csv.trim().split(/\r?\n/);
-  const cols = head.split(/[;,]/).map((c) => c.trim());
+  const cols = (head ?? "").split(/[;,]/).map((c) => c.trim());
   return lines.filter(Boolean).map((line) => {
     const vals = line.split(/[;,]/);
     const obj: Record<string, string> = {};

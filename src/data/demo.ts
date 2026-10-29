@@ -38,7 +38,7 @@ export const demoObservations: Observation[] = (() => {
           ano,
           uf,
           rede,
-          valor: Math.round(size * redeBase[rede] * trend * noise),
+          valor: Math.round(size * (redeBase[rede] ?? 1) * trend * noise),
         });
       }
     });
