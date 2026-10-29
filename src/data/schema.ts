@@ -3,6 +3,14 @@ import { z } from "zod";
 export const REDES = ["Federal", "Estadual", "Municipal", "Privada"] as const;
 export type Rede = (typeof REDES)[number];
 
+/** Eixos tecnológicos do Catálogo Nacional de Cursos Técnicos (CNCT). */
+export const EIXOS = [
+  "Ambiente e Saúde","Controle e Processos Industriais","Desenvolvimento Educacional e Social",
+  "Gestão e Negócios","Informação e Comunicação","Infraestrutura","Militar","Produção Alimentícia",
+  "Produção Cultural e Design","Produção Industrial","Recursos Naturais","Segurança",
+  "Turismo, Hospitalidade e Lazer",
+] as const;
+
 export const UFS = [
   "AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA",
   "PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO",
@@ -31,6 +39,7 @@ export const observationSchema = z.object({
   municipio: z.string().optional(),
   rede: z.enum(REDES),
   modalidade: z.string().optional(),
+  eixo: z.enum(EIXOS).optional(),
   valor: z.coerce.number(),
 });
 export type Observation = z.infer<typeof observationSchema>;
