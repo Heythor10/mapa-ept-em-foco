@@ -3,9 +3,9 @@ import { useMemo, useState } from "react";
 import {
   Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
-import { REDES, UFS } from "@/data/schema";
-import { demoObservations, matriculasMeta } from "@/data/demo";
-import { applyFilters, pctChange, seriesByYear, totalsByUf, type Filters } from "@/lib/indicators";
+import { EIXOS, REDES, UFS } from "@/data/schema";
+import { demoObservations, INDICADORES } from "@/data/demo";
+import { applyFilters, pctChange, seriesByYear, totalsByEixo, totalsByUf, type Filters } from "@/lib/indicators";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/")({
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const ANOS = Array.from({ length: 10 }, (_, i) => 2015 + i);
+const ANOS = Array.from({ length: 11 }, (_, i) => 2015 + i);
 const fmt = (n: number) => n.toLocaleString("pt-BR");
 
 const SECOES = [
@@ -53,7 +53,7 @@ function Pick({ value, onChange, options }: { value: string; onChange: (v: strin
 }
 
 function Index() {
-  const [f, setF] = useState<Filters>({ anoInicio: 2015, anoFim: 2024, uf: "todas", rede: "todas" });
+  const [f, setF] = useState<Filters>({ anoInicio: 2015, anoFim: 2025, uf: "todas", rede: "todas", eixo: "todos", indicador: "matriculas_ept" });
   const set = (k: keyof Filters) => (v: string) =>
     setF((p) => {
       const n = { ...p, [k]: k.startsWith("ano") ? Number(v) : v };
@@ -61,6 +61,12 @@ function Index() {
       return n;
     });
 
+  const meta = INDICADORES.find((i) => i.id === f.indicador) ?? INDICADORES[0]!;
+  const rotulo = meta.id === "docentes_ept" ? "Docentes" : "Matrículas";
+  const eixoRows = useMemo(
+    () => totalsByEixo(applyFilters(demoObservations, { ...f, eixo: "todos" }), f.anoFim),
+    [f],
+  );
   const rows = useMemo(() => applyFilters(demoObservations, f), [f]);
   const serie = useMemo(() => seriesByYear(rows), [rows]);
   const ufRows = useMemo(
@@ -100,17 +106,26 @@ function Index() {
         </section>
 
         <section className="sticky top-0 z-10 -mx-4 border-y bg-background/95 px-4 py-4 backdrop-blur md:static md:mx-0 md:rounded-lg md:border">
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <div className="mb-3 flex gap-2">
+            {INDICADORES.map((i) => (
+              <button key={i.id} onClick={() => set("indicador")(i.id)}
+                className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${f.indicador === i.id ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted"}`}>
+                {i.id === "docentes_ept" ? "Docentes" : "Matrículas"}
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
             <Field label="De"><Pick value={String(f.anoInicio)} onChange={set("anoInicio")} options={anoOpts} /></Field>
             <Field label="Até"><Pick value={String(f.anoFim)} onChange={set("anoFim")} options={anoOpts} /></Field>
             <Field label="Estado"><Pick value={f.uf} onChange={set("uf")} options={[["todas", "Brasil"], ...UFS.map((u) => [u, u] as [string, string])]} /></Field>
             <Field label="Rede"><Pick value={f.rede} onChange={set("rede")} options={[["todas", "Todas"], ...REDES.map((r) => [r, r] as [string, string])]} /></Field>
+            <div className="col-span-2 md:col-span-1"><Field label="Eixo tecnológico"><Pick value={f.eixo} onChange={set("eixo")} options={[["todos", "Todos os eixos"], ...EIXOS.map((e) => [e, e] as [string, string])]} /></Field></div>
           </div>
         </section>
 
         <section className="grid gap-4 sm:grid-cols-3">
           {[
-            [`Matrículas em ${f.anoFim}`, fmt(ultimo)],
+            [`${rotulo} em ${f.anoFim}`, fmt(ultimo)],
             [`Variação ${f.anoInicio}–${f.anoFim}`, varPct === null ? "—" : `${varPct > 0 ? "+" : ""}${varPct.toFixed(1).replace(".", ",")}%`],
             [`Rede Federal em ${f.anoFim}`, fmt(federal)],
           ].map(([l, v]) => (
@@ -124,7 +139,7 @@ function Index() {
 
         <section className="grid gap-6 lg:grid-cols-5">
           <div className="rounded-lg border bg-card p-5 lg:col-span-3">
-            <h2 className="text-xl font-semibold">Evolução das matrículas</h2>
+            <h2 className="text-xl font-semibold">Evolução — {rotulo.toLowerCase()}</h2>
             <p className="text-sm text-muted-foreground">{f.uf === "todas" ? "Brasil" : f.uf} · {f.rede === "todas" ? "todas as redes" : `rede ${f.rede.toLowerCase()}`}</p>
             <div className="mt-4 h-64">
               <ResponsiveContainer>
@@ -133,7 +148,7 @@ function Index() {
                   <XAxis dataKey="ano" stroke="var(--muted-foreground)" fontSize={12} />
                   <YAxis stroke="var(--muted-foreground)" fontSize={11} width={50} tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
                   <Tooltip formatter={(v: number) => fmt(v)} contentStyle={{ background: "var(--card)", border: "1px solid var(--border)" }} />
-                  <Line type="monotone" dataKey="valor" name="Matrículas" stroke="var(--chart-1)" strokeWidth={2.5} dot={{ r: 3 }} />
+                  <Line type="monotone" dataKey="valor" name={rotulo} stroke="var(--chart-1)" strokeWidth={2.5} dot={{ r: 3 }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -147,25 +162,40 @@ function Index() {
                   <XAxis type="number" hide />
                   <YAxis type="category" dataKey="uf" width={32} fontSize={12} stroke="var(--muted-foreground)" />
                   <Tooltip formatter={(v: number) => fmt(v)} contentStyle={{ background: "var(--card)", border: "1px solid var(--border)" }} />
-                  <Bar dataKey="valor" name="Matrículas" radius={[0, 3, 3, 0]} fill="var(--chart-2)" />
+                  <Bar dataKey="valor" name={rotulo} radius={[0, 3, 3, 0]} fill="var(--chart-2)" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
         </section>
 
+        <section className="rounded-lg border bg-card p-5">
+          <h2 className="text-xl font-semibold">{rotulo} por eixo tecnológico em {f.anoFim}</h2>
+          <p className="text-sm text-muted-foreground">{f.uf === "todas" ? "Brasil" : f.uf} · eixos do Catálogo Nacional de Cursos Técnicos</p>
+          <div className="mt-4 h-[420px]">
+            <ResponsiveContainer>
+              <BarChart data={eixoRows} layout="vertical" margin={{ left: 0, right: 8 }}>
+                <XAxis type="number" hide />
+                <YAxis type="category" dataKey="eixo" width={130} fontSize={11} stroke="var(--muted-foreground)" interval={0} />
+                <Tooltip formatter={(v: number) => fmt(v)} contentStyle={{ background: "var(--card)", border: "1px solid var(--border)" }} />
+                <Bar dataKey="valor" name={rotulo} radius={[0, 3, 3, 0]} fill="var(--chart-3)" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+
         <section className="rounded-lg border bg-card p-5 md:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Ficha do indicador</p>
-          <h2 className="mt-2 text-2xl font-semibold">{matriculasMeta.nome}</h2>
+          <h2 className="mt-2 text-2xl font-semibold">{meta.nome}</h2>
           <dl className="mt-6 grid gap-5 md:grid-cols-2">
             {([
-              ["Definição", matriculasMeta.definicao],
-              ["Fonte", matriculasMeta.fonte],
-              ["Universo", matriculasMeta.universo],
-              ["Unidade de medida", matriculasMeta.unidade],
-              ["Ano de referência", matriculasMeta.anoReferencia],
-              ["Atualizado em", matriculasMeta.atualizadoEm],
-              ["Limitações", matriculasMeta.limitacoes],
+              ["Definição", meta.definicao],
+              ["Fonte", meta.fonte],
+              ["Universo", meta.universo],
+              ["Unidade de medida", meta.unidade],
+              ["Ano de referência", meta.anoReferencia],
+              ["Atualizado em", meta.atualizadoEm],
+              ["Limitações", meta.limitacoes],
             ] as const).map(([k, v]) => (
               <div key={k} className={k === "Limitações" || k === "Definição" ? "md:col-span-2" : ""}>
                 <dt className="text-sm font-semibold">{k}</dt>
