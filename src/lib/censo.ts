@@ -40,7 +40,7 @@ export function comparar(rows: Linha[], ufs: string[], chave: "rede" | "eixo" | 
 }
 
 import ufrede from "@/data/censo2025-ufrede.json";
-export type LinhaUfRede = { uf: string; rede: string; escolas: number; cursos: number; docentes: number; conc: number; subs: number; misto: number; ct: number; em: number; tec: number; escolas_em: number; turmas_em: number; turmas: number };
+export type LinhaUfRede = { uf: string; rede: string; escolas: number; cursos: number; docentes: number; conc: number; subs: number; misto: number; ct: number; em: number; tec: number; escolas_em: number; turmas_em: number; turmas: number; lab: number; oficina: number; rural: number; noturno: number; ead: number };
 export const UF_REDE = ufrede as LinhaUfRede[];
 export function filtrarUfRede(rows: LinhaUfRede[], ufs: string[], rede: string) {
   return rows.filter((r) => (ufs.length === 0 || ufs.includes(r.uf)) && (rede === "todas" || r.rede === rede));

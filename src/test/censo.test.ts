@@ -30,3 +30,8 @@ describe("EPT x ensino médio 2025", () => {
   it("matrículas no ensino médio", () => expect(somarCampo(UF_REDE, "em")).toBe(7370879));
   it("turmas de curso técnico", () => expect(somarCampo(UF_REDE, "turmas")).toBe(97865));
 });
+
+describe("infraestrutura e oferta 2025", () => {
+  it("escolas técnicas com laboratório de EP", () => expect(somarCampo(UF_REDE, "lab")).toBe(3182));
+  it("matrículas técnicas noturnas", () => expect(somarCampo(UF_REDE, "noturno")).toBe(682896));
+});

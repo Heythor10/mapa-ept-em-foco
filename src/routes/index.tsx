@@ -153,6 +153,27 @@ function Index() {
         </section>
 
         <section className="rounded-lg border bg-card p-5">
+          <h2 className="text-xl font-semibold">Infraestrutura e oferta</h2>
+          <p className="text-sm text-muted-foreground">Escolas com curso técnico e forma de oferta · {f.ufs.length ? f.ufs.join(", ") : "Brasil"}</p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              ["Escolas técnicas com laboratório de educação profissional", pct(somarCampo(ur, "lab"), somarCampo(ur, "escolas")), `${fmt(somarCampo(ur, "lab"))} escolas`],
+              ["Escolas técnicas com sala de oficinas", pct(somarCampo(ur, "oficina"), somarCampo(ur, "escolas")), `${fmt(somarCampo(ur, "oficina"))} escolas`],
+              ["Escolas técnicas na zona rural", pct(somarCampo(ur, "rural"), somarCampo(ur, "escolas")), `${fmt(somarCampo(ur, "rural"))} escolas`],
+              ["Matrículas técnicas no período noturno", pct(somarCampo(ur, "noturno"), somarCampo(ur, "tec")), `${fmt(somarCampo(ur, "noturno"))} matrículas`],
+              ["Matrículas técnicas a distância (EaD)", pct(somarCampo(ur, "ead"), somarCampo(ur, "tec")), `${fmt(somarCampo(ur, "ead"))} matrículas`],
+              ["Alunos por turma técnica (média)", somarCampo(ur, "turmas") ? (somarCampo(ur, "tec") / somarCampo(ur, "turmas")).toFixed(1).replace(".", ",") : "—", "matrículas ÷ turmas"],
+            ].map(([l, v, d]) => (
+              <div key={l} className="rounded-md border p-4">
+                <p className="text-sm text-muted-foreground">{l}</p>
+                <p className="mt-1 font-serif text-2xl font-semibold">{v}</p>
+                <p className="text-xs text-muted-foreground">{d}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="rounded-lg border bg-card p-5">
           <h2 className="text-xl font-semibold">EPT técnica × ensino médio</h2>
           <p className="text-sm text-muted-foreground">{f.ufs.length ? f.ufs.join(", ") : "Brasil"} · {f.rede === "todas" ? "todas as redes" : `rede ${f.rede.toLowerCase()}`}</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
