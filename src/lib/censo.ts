@@ -1,0 +1,40 @@
+import raw from "@/data/censo2025-matriculas.json";
+
+export type Linha = { uf: string; rede: string; eixo: string; modalidade: string; valor: number };
+export const LINHAS = raw as Linha[];
+
+export const MODALIDADES = [
+  "Integrado", "Concomitante", "Subsequente", "Concomitante intercomplementar", "Integrado à EJA", "Normal/Magistério",
+] as const;
+
+export type FiltroCenso = { ufs: string[]; rede: string; eixo: string; modalidade: string };
+
+export function filtrar(rows: Linha[], f: FiltroCenso) {
+  return rows.filter(
+    (r) =>
+      (f.ufs.length === 0 || f.ufs.includes(r.uf)) &&
+      (f.rede === "todas" || r.rede === f.rede) &&
+      (f.eixo === "todos" || r.eixo === f.eixo) &&
+      (f.modalidade === "todas" || r.modalidade === f.modalidade),
+  );
+}
+
+export function somar(rows: Linha[]) {
+  return rows.reduce((s, r) => s + r.valor, 0);
+}
+
+export function agrupar(rows: Linha[], chave: keyof Omit<Linha, "valor">) {
+  const m = new Map<string, number>();
+  rows.forEach((r) => m.set(r[chave], (m.get(r[chave]) ?? 0) + r.valor));
+  return [...m.entries()].map(([nome, valor]) => ({ nome, valor })).sort((a, b) => b.valor - a.valor);
+}
+
+/** Tabela UF × chave, para comparar estados lado a lado. */
+export function comparar(rows: Linha[], ufs: string[], chave: "rede" | "eixo" | "modalidade") {
+  const cats = agrupar(rows, chave).map((c) => c.nome);
+  return cats.map((c) => {
+    const o: Record<string, string | number> = { nome: c };
+    ufs.forEach((u) => (o[u] = somar(rows.filter((r) => r.uf === u && r[chave] === c))));
+    return o;
+  });
+}
