@@ -19,3 +19,9 @@ describe("censo 2025", () => {
     expect(somar(filtrar(LINHAS, { ...todos, ufs: ["SP", "RJ"] }))).toBe(sp + rj);
   });
 });
+
+import { UF_REDE, somarCampo } from "@/lib/censo";
+describe("escolas e docentes 2025", () => {
+  it("escolas com curso técnico", () => expect(somarCampo(UF_REDE, "escolas")).toBe(12026));
+  it("docentes da educação profissional técnica", () => expect(somarCampo(UF_REDE, "docentes")).toBe(214144));
+});
