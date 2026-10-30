@@ -26,9 +26,9 @@ export function Historico({ f }: { f: FiltroCenso }) {
   const integ = useMemo(() => serieAnual(HIST, { ...f, eixo: "todos", modalidade: "Integrado" }), [f]);
   const ur = useMemo(() => serieUfRede(HIST_UR, f.ufs, f.rede), [f.ufs, f.rede]);
 
-  const evol = ANOS.map((ano, i) => ({ ano: String(ano), "Cursos técnicos": tec[i].valor, "Informação e comunicação": tic[i].valor }));
+  const evol = ANOS.map((ano, i) => ({ ano: String(ano), "Cursos técnicos": tec[i]!.valor, "Informação e comunicação": tic[i]!.valor }));
   const emComp = ANOS.map((ano, i) => ({
-    ano: String(ano), "Ensino médio": ur[i].em, "Cursos técnicos": ur[i].tec, "Técnico integrado": integ[i].valor,
+    ano: String(ano), "Ensino médio": ur[i]!.em, "Cursos técnicos": ur[i]!.tec, "Técnico integrado": integ[i]!.valor,
   }));
   const ticShare = ANOS.map((ano, i) => ({ ano: String(ano), valor: share(tic[i]?.valor ?? 0, todosEixos[i]?.valor ?? 0) }));
 
@@ -87,7 +87,7 @@ export function Historico({ f }: { f: FiltroCenso }) {
         <p className="text-sm text-muted-foreground">{local} · técnico integrado como parte do ensino médio</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           {ANOS.map((ano, i) => (
-            <Cartao key={ano} l={`Técnico integrado no ensino médio · ${ano}`} v={`${share(integ[i].valor, ur[i].em).toFixed(1).replace(".", ",")}%`} d={`${fmt(integ[i].valor)} de ${fmt(ur[i].em)}`} />
+            <Cartao key={ano} l={`Técnico integrado no ensino médio · ${ano}`} v={`${share(integ[i]!.valor, ur[i]!.em).toFixed(1).replace(".", ",")}%`} d={`${fmt(integ[i]!.valor)} de ${fmt(ur[i]!.em)}`} />
           ))}
         </div>
         <div className="mt-6 h-72">
