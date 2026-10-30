@@ -25,3 +25,8 @@ describe("escolas e docentes 2025", () => {
   it("escolas com curso técnico", () => expect(somarCampo(UF_REDE, "escolas")).toBe(12026));
   it("docentes da educação profissional técnica", () => expect(somarCampo(UF_REDE, "docentes")).toBe(214144));
 });
+
+describe("EPT x ensino médio 2025", () => {
+  it("matrículas no ensino médio", () => expect(somarCampo(UF_REDE, "em")).toBe(7370879));
+  it("turmas de curso técnico", () => expect(somarCampo(UF_REDE, "turmas")).toBe(97865));
+});

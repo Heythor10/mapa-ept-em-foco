@@ -140,8 +140,8 @@ function Index() {
         <section className="rounded-lg border bg-card p-5">
           <h2 className="text-xl font-semibold">Escolas e professores</h2>
           <p className="text-sm text-muted-foreground">{f.ufs.length ? f.ufs.join(", ") : "Brasil"} · {f.rede === "todas" ? "todas as redes" : `rede ${f.rede.toLowerCase()}`} · não muda com os filtros de eixo e modalidade</p>
-          <div className="mt-4 grid gap-4 sm:grid-cols-3">
-            {[["Escolas com curso técnico", somarCampo(ur, "escolas")], ["Cursos técnicos ofertados", somarCampo(ur, "cursos")], ["Professores da educação profissional técnica", somarCampo(ur, "docentes")]].map(([l, v]) => (
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[["Escolas com curso técnico", somarCampo(ur, "escolas")], ["Cursos técnicos ofertados", somarCampo(ur, "cursos")], ["Turmas de curso técnico", somarCampo(ur, "turmas")], ["Professores da educação profissional técnica", somarCampo(ur, "docentes")]].map(([l, v]) => (
               <div key={l as string} className="rounded-md border p-4">
                 <p className="text-sm text-muted-foreground">{l}</p>
                 <p className="mt-1 font-serif text-2xl font-semibold">{fmt(v as number)}</p>
@@ -150,7 +150,25 @@ function Index() {
           </div>
           <h3 className="mt-6 font-semibold">Professores por modalidade</h3>
           <Barras data={docMod} alt={180} larg={190} />
-          <p className="mt-2 text-xs text-muted-foreground">Turmas: a planilha de turmas do Censo 2025 ainda não foi enviada.</p>
+        </section>
+
+        <section className="rounded-lg border bg-card p-5">
+          <h2 className="text-xl font-semibold">EPT técnica × ensino médio</h2>
+          <p className="text-sm text-muted-foreground">{f.ufs.length ? f.ufs.join(", ") : "Brasil"} · {f.rede === "todas" ? "todas as redes" : `rede ${f.rede.toLowerCase()}`}</p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              ["Matrículas no ensino médio", fmt(somarCampo(ur, "em"))],
+              ["Matrículas em cursos técnicos", fmt(somarCampo(ur, "tec"))],
+              ["Técnico integrado em relação ao ensino médio", pct(somar(filtrar(LINHAS, { ...f, eixo: "todos", modalidade: "Integrado" })), somarCampo(ur, "em"))],
+              ["Turmas técnicas por turma de ensino médio", pct(somarCampo(ur, "turmas"), somarCampo(ur, "turmas_em"))],
+            ].map(([l, v]) => (
+              <div key={l} className="rounded-md border p-4">
+                <p className="text-sm text-muted-foreground">{l}</p>
+                <p className="mt-1 font-serif text-2xl font-semibold">{v}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">Os cursos técnicos incluem alunos que já concluíram o ensino médio (subsequente), por isso não são uma parte do ensino médio. O integrado é a parcela que de fato está dentro dele.</p>
         </section>
 
         {comp.length > 0 && (
