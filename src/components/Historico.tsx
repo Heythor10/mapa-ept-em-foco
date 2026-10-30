@@ -26,7 +26,7 @@ export function Historico({ f }: { f: FiltroCenso }) {
   const integ = useMemo(() => serieAnual(HIST, { ...f, eixo: "todos", modalidade: "Integrado" }), [f]);
   const ur = useMemo(() => serieUfRede(HIST_UR, f.ufs, f.rede), [f.ufs, f.rede]);
 
-  const evol = ANOS.map((ano, i) => ({ ano: String(ano), "Cursos técnicos": tec[i]!.valor, "Informação e comunicação": tic[i]!.valor }));
+  const evol = ANOS.map((ano, i) => ({ ano: String(ano), "Cursos técnicos": tec[i]!.valor }));
   const emComp = ANOS.map((ano, i) => ({
     ano: String(ano), "Ensino médio": ur[i]!.em, "Cursos técnicos": ur[i]!.tec, "Técnico integrado": integ[i]!.valor,
   }));
@@ -59,9 +59,8 @@ export function Historico({ f }: { f: FiltroCenso }) {
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Série histórica</p>
         <h2 className="mt-1 text-xl font-semibold">Expansão da EPT, 2023 a 2025</h2>
         <p className="text-sm text-muted-foreground">{local} · {f.rede === "todas" ? "todas as redes" : `rede ${f.rede.toLowerCase()}`} · variação de 2023 para 2025</p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Cartao l="Matrículas técnicas" v={v(tec)} d={`${fmt(tec[0].valor)} → ${fmt(tec[2].valor)}`} />
-          <Cartao l="Informação e comunicação" v={v(tic)} d={`${fmt(tic[0].valor)} → ${fmt(tic[2].valor)}`} />
           <Cartao l="Escolas com curso técnico" v={vk("escolas")} d={`${fmt(ur[0].escolas)} → ${fmt(ur[2].escolas)}`} />
           <Cartao l="Professores" v={vk("docentes")} d={`${fmt(ur[0].docentes)} → ${fmt(ur[2].docentes)}`} />
           <Cartao l="Ensino médio" v={vk("em")} d={`${fmt(ur[0].em)} → ${fmt(ur[2].em)}`} />
@@ -75,11 +74,10 @@ export function Historico({ f }: { f: FiltroCenso }) {
               <Tooltip formatter={(x: number) => fmt(x)} contentStyle={tip} />
               <Legend />
               <Line dataKey="Cursos técnicos" stroke="var(--chart-1)" strokeWidth={2.5} dot={{ r: 4 }} />
-              <Line dataKey="Informação e comunicação" stroke="var(--accent)" strokeWidth={2.5} dot={{ r: 4 }} />
             </LineChart>
           </ResponsiveContainer>
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">As linhas seguem todos os filtros acima. A de Informação e comunicação ignora o filtro de eixo.</p>
+        <p className="mt-2 text-xs text-muted-foreground">A linha segue todos os filtros acima.</p>
       </section>
 
       <section className="rounded-lg border bg-card p-5">
