@@ -61,16 +61,18 @@ export const HIST_UR = histU as UfRedeAno[];
 /** Série por ano das matrículas técnicas com os filtros aplicados. */
 export function serieAnual(rows: LinhaAno[], f: FiltroCenso) {
   const r = filtrar(rows, f) as LinhaAno[];
-  return ANOS.map((ano) => ({ ano, valor: somar(r.filter((x) => x.ano === ano)) }));
+  const out = ANOS.map((ano) => ({ ano, valor: somar(r.filter((x) => x.ano === ano)) }));
+  return out as [typeof out[number], typeof out[number], typeof out[number]];
 }
 
 export function serieUfRede(rows: UfRedeAno[], ufs: string[], rede: string) {
   const r = rows.filter((x) => (ufs.length === 0 || ufs.includes(x.uf)) && (rede === "todas" || x.rede === rede));
-  return ANOS.map((ano) => {
+  const out = ANOS.map((ano) => {
     const a = r.filter((x) => x.ano === ano);
     const s = (k: keyof Omit<UfRedeAno, "ano" | "uf" | "rede">) => a.reduce((t, x) => t + x[k], 0);
     return { ano, em: s("em"), tec: s("tec"), docentes: s("docentes"), turmas: s("turmas"), escolas: s("escolas"), cursos: s("cursos") };
   });
+  return out as [typeof out[number], typeof out[number], typeof out[number]];
 }
 
 export function variacao(de: number, para: number) {

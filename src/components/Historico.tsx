@@ -30,7 +30,7 @@ export function Historico({ f }: { f: FiltroCenso }) {
   const emComp = ANOS.map((ano, i) => ({
     ano: String(ano), "Ensino médio": ur[i].em, "Cursos técnicos": ur[i].tec, "Técnico integrado": integ[i].valor,
   }));
-  const ticShare = ANOS.map((ano, i) => ({ ano: String(ano), valor: share(tic[i].valor, todosEixos[i].valor) }));
+  const ticShare = ANOS.map((ano, i) => ({ ano: String(ano), valor: share(tic[i]?.valor ?? 0, todosEixos[i]?.valor ?? 0) }));
 
   const ticMod = useMemo(() => {
     const r = filtrar(HIST, { ...f, eixo: EIXO_TIC, modalidade: "todas" }) as LinhaAno[];
@@ -50,7 +50,7 @@ export function Historico({ f }: { f: FiltroCenso }) {
       .sort((x, y) => (y.v ?? -1e9) - (x.v ?? -1e9));
   }, [f]);
 
-  const v = (s: { valor: number }[]) => pctTxt(variacao(s[0].valor, s[2].valor));
+  const v = (s: [{ valor: number }, { valor: number }, { valor: number }]) => pctTxt(variacao(s[0].valor, s[2].valor));
   const vk = (k: "docentes" | "escolas" | "turmas" | "em") => pctTxt(variacao(ur[0][k], ur[2][k]));
 
   return (
@@ -112,7 +112,7 @@ export function Historico({ f }: { f: FiltroCenso }) {
         <p className="text-sm text-muted-foreground">{local} · {f.rede === "todas" ? "todas as redes" : `rede ${f.rede.toLowerCase()}`}</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           {ticShare.map((s, i) => (
-            <Cartao key={s.ano} l={`Participação no total de matrículas técnicas · ${s.ano}`} v={`${s.valor.toFixed(1).replace(".", ",")}%`} d={`${fmt(tic[i].valor)} matrículas`} />
+            <Cartao key={s.ano} l={`Participação no total de matrículas técnicas · ${s.ano}`} v={`${s.valor.toFixed(1).replace(".", ",")}%`} d={`${fmt(tic[i]?.valor ?? 0)} matrículas`} />
           ))}
         </div>
         <div className="mt-6 grid gap-6 lg:grid-cols-5">
