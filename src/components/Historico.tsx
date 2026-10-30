@@ -21,8 +21,6 @@ function Cartao({ l, v, d }: { l: string; v: string; d: string }) {
 export function Historico({ f }: { f: FiltroCenso }) {
   const local = f.ufs.length ? f.ufs.join(", ") : "Brasil";
   const tec = useMemo(() => serieAnual(HIST, f), [f]);
-  const tic = useMemo(() => serieAnual(HIST, { ...f, eixo: EIXO_TIC }), [f]);
-  const todosEixos = useMemo(() => serieAnual(HIST, { ...f, eixo: "todos" }), [f]);
   const integ = useMemo(() => serieAnual(HIST, { ...f, eixo: "todos", modalidade: "Integrado" }), [f]);
   const ur = useMemo(() => serieUfRede(HIST_UR, f.ufs, f.rede), [f.ufs, f.rede]);
 
@@ -30,24 +28,15 @@ export function Historico({ f }: { f: FiltroCenso }) {
   const emComp = ANOS.map((ano, i) => ({
     ano: String(ano), "Ensino médio": ur[i]!.em, "Cursos técnicos": ur[i]!.tec, "Técnico integrado": integ[i]!.valor,
   }));
-  const ticShare = ANOS.map((ano, i) => ({ ano: String(ano), valor: share(tic[i]?.valor ?? 0, todosEixos[i]?.valor ?? 0) }));
-
-  const ticMod = useMemo(() => {
-    const r = filtrar(HIST, { ...f, eixo: EIXO_TIC, modalidade: "todas" }) as LinhaAno[];
-    const mods = [...new Set(r.map((x) => x.modalidade))];
-    return { mods, data: ANOS.map((ano) => Object.fromEntries([["ano", String(ano)], ...mods.map((m) => [m, somar(r.filter((x) => x.ano === ano && x.modalidade === m))])])) };
-  }, [f]);
-
-  const ticUf = useMemo(() => {
-    const r = filtrar(HIST, { ...f, ufs: [], eixo: EIXO_TIC }) as LinhaAno[];
-    const ufs = [...new Set(r.map((x) => x.uf))];
-    return ufs
-      .map((uf) => {
-        const a = somar(r.filter((x) => x.uf === uf && x.ano === 2023));
-        const b = somar(r.filter((x) => x.uf === uf && x.ano === 2025));
-        return { uf, a, b, v: variacao(a, b) };
+  const eixosAno = useMemo(() => {
+    const r = filtrar(HIST, { ...f, eixo: "todos" }) as LinhaAno[];
+    const total25 = somar(r.filter((x) => x.ano === 2025));
+    return [...new Set(r.map((x) => x.eixo))]
+      .map((eixo) => {
+        const vals = ANOS.map((ano) => somar(r.filter((x) => x.eixo === eixo && x.ano === ano)));
+        return { eixo, ...Object.fromEntries(ANOS.map((a, i) => [String(a), vals[i]])), v: variacao(vals[0]!, vals[vals.length - 1]!), part: share(vals[vals.length - 1]!, total25) } as { eixo: string; v: number | null; part: number; [k: string]: number | string | null };
       })
-      .sort((x, y) => (y.v ?? -1e9) - (x.v ?? -1e9));
+      .sort((a, b) => (b["2025"] as number) - (a["2025"] as number));
   }, [f]);
 
   const v = (s: [{ valor: number }, { valor: number }, { valor: number }]) => pctTxt(variacao(s[0].valor, s[2].valor));
@@ -104,44 +93,39 @@ export function Historico({ f }: { f: FiltroCenso }) {
         </div>
       </section>
 
-      <section className="rounded-lg border border-accent/40 bg-card p-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Foco</p>
-        <h2 className="mt-1 text-xl font-semibold">Eixo Informação e comunicação</h2>
-        <p className="text-sm text-muted-foreground">{local} · {f.rede === "todas" ? "todas as redes" : `rede ${f.rede.toLowerCase()}`}</p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          {ticShare.map((s, i) => (
-            <Cartao key={s.ano} l={`Participação no total de matrículas técnicas · ${s.ano}`} v={`${s.valor.toFixed(1).replace(".", ",")}%`} d={`${fmt(tic[i]?.valor ?? 0)} matrículas`} />
-          ))}
+      <section className="rounded-lg border bg-card p-5">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Comparativo</p>
+        <h2 className="mt-1 text-xl font-semibold">Eixos tecnológicos por ano</h2>
+        <p className="text-sm text-muted-foreground">{local} · {f.rede === "todas" ? "todas as redes" : `rede ${f.rede.toLowerCase()}`} · matrículas técnicas</p>
+        <div className="mt-4 h-[28rem]">
+          <ResponsiveContainer>
+            <BarChart data={eixosAno} layout="vertical" margin={{ left: 8, right: 16 }}>
+              <CartesianGrid stroke="var(--border)" horizontal={false} />
+              <XAxis type="number" fontSize={11} stroke="var(--muted-foreground)" tickFormatter={(x) => fmt(x)} />
+              <YAxis type="category" dataKey="eixo" fontSize={11} stroke="var(--muted-foreground)" width={180} />
+              <Tooltip formatter={(x: number) => fmt(x)} contentStyle={tip} />
+              <Legend />
+              {ANOS.map((a, i) => <Bar key={a} dataKey={String(a)} fill={CORES[i]} />)}
+            </BarChart>
+          </ResponsiveContainer>
         </div>
-        <div className="mt-6 grid gap-6 lg:grid-cols-5">
-          <div className="lg:col-span-3">
-            <h3 className="font-semibold">Por modalidade, ano a ano</h3>
-            <div className="mt-2 h-72">
-              <ResponsiveContainer>
-                <BarChart data={ticMod.data} margin={{ left: 8, right: 16 }}>
-                  <CartesianGrid stroke="var(--border)" vertical={false} />
-                  <XAxis dataKey="ano" fontSize={12} stroke="var(--muted-foreground)" />
-                  <YAxis fontSize={11} stroke="var(--muted-foreground)" tickFormatter={(x) => fmt(x)} width={70} />
-                  <Tooltip formatter={(x: number) => fmt(x)} contentStyle={tip} />
-                  <Legend />
-                  {ticMod.mods.map((m, i) => <Bar key={m} dataKey={m} stackId="a" fill={CORES[i % CORES.length]} />)}
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-          <div className="lg:col-span-2">
-            <h3 className="font-semibold">Crescimento por estado, 2023 → 2025</h3>
-            <ul className="mt-2 max-h-72 divide-y overflow-y-auto text-sm">
-              {ticUf.map((r) => (
-                <li key={r.uf} className={`flex justify-between px-2 py-1.5 ${f.ufs.includes(r.uf) ? "font-semibold text-primary" : ""}`}>
-                  <span>{r.uf}</span>
-                  <span className="text-muted-foreground">{fmt(r.a)} → {fmt(r.b)} <span className="ml-2 text-foreground">{pctTxt(r.v)}</span></span>
-                </li>
+        <div className="mt-6 overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="text-left text-muted-foreground">
+              <tr><th className="py-1.5 pr-2">Eixo</th>{ANOS.map((a) => <th key={a} className="px-2 text-right">{a}</th>)}<th className="px-2 text-right">Var. 2023→2025</th><th className="pl-2 text-right">Part. 2025</th></tr>
+            </thead>
+            <tbody className="divide-y">
+              {eixosAno.map((r) => (
+                <tr key={r.eixo}>
+                  <td className="py-1.5 pr-2">{r.eixo}</td>
+                  {ANOS.map((a) => <td key={a} className="px-2 text-right">{fmt(r[String(a)] as number)}</td>)}
+                  <td className="px-2 text-right font-semibold">{pctTxt(r.v)}</td>
+                  <td className="pl-2 text-right text-muted-foreground">{r.part.toFixed(1).replace(".", ",")}%</td>
+                </tr>
               ))}
-            </ul>
-          </div>
+            </tbody>
+          </table>
         </div>
-        <p className="mt-3 text-xs text-muted-foreground">A modalidade Concomitante intercomplementar só existe no Censo a partir de 2025.</p>
       </section>
     </>
   );
