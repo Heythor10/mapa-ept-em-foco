@@ -48,3 +48,33 @@ export function filtrarUfRede(rows: LinhaUfRede[], ufs: string[], rede: string) 
 export function somarCampo(rows: LinhaUfRede[], k: Exclude<keyof LinhaUfRede, "uf" | "rede">) {
   return rows.reduce((s, r) => s + r[k], 0);
 }
+
+import histM from "@/data/censo-historico-matriculas.json";
+import histU from "@/data/censo-historico-ufrede.json";
+export const ANOS = [2023, 2024, 2025] as const;
+export const EIXO_TIC = "Informação e comunicação";
+export type LinhaAno = Linha & { ano: number };
+export type UfRedeAno = { ano: number; uf: string; rede: string; em: number; tec: number; docentes: number; turmas: number; turmas_em: number; escolas: number; cursos: number };
+export const HIST = histM as LinhaAno[];
+export const HIST_UR = histU as UfRedeAno[];
+
+/** Série por ano das matrículas técnicas com os filtros aplicados. */
+export function serieAnual(rows: LinhaAno[], f: FiltroCenso) {
+  const r = filtrar(rows, f) as LinhaAno[];
+  const out = ANOS.map((ano) => ({ ano, valor: somar(r.filter((x) => x.ano === ano)) }));
+  return out as [typeof out[number], typeof out[number], typeof out[number]];
+}
+
+export function serieUfRede(rows: UfRedeAno[], ufs: string[], rede: string) {
+  const r = rows.filter((x) => (ufs.length === 0 || ufs.includes(x.uf)) && (rede === "todas" || x.rede === rede));
+  const out = ANOS.map((ano) => {
+    const a = r.filter((x) => x.ano === ano);
+    const s = (k: keyof Omit<UfRedeAno, "ano" | "uf" | "rede">) => a.reduce((t, x) => t + x[k], 0);
+    return { ano, em: s("em"), tec: s("tec"), docentes: s("docentes"), turmas: s("turmas"), escolas: s("escolas"), cursos: s("cursos") };
+  });
+  return out as [typeof out[number], typeof out[number], typeof out[number]];
+}
+
+export function variacao(de: number, para: number) {
+  return de === 0 ? null : ((para - de) / de) * 100;
+}

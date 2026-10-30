@@ -4,6 +4,7 @@ import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAx
 import { REDES, UFS } from "@/data/schema";
 import { LINHAS, MODALIDADES, UF_REDE, filtrarUfRede, somarCampo, agrupar, comparar, filtrar, somar, type FiltroCenso } from "@/lib/censo";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Historico } from "@/components/Historico";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -81,7 +82,7 @@ function Index() {
       <header className="border-b bg-card/60">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
           <span className="font-serif text-lg font-semibold">Observatório EPT</span>
-          <span className="text-xs text-muted-foreground">Censo Escolar 2025 · Inep</span>
+          <span className="text-xs text-muted-foreground">Censo Escolar 2023–2025 · Inep</span>
         </div>
       </header>
 
@@ -136,6 +137,8 @@ function Index() {
             </div>
           ))}
         </section>
+
+        <Historico f={f} />
 
         <section className="rounded-lg border bg-card p-5">
           <h2 className="text-xl font-semibold">Escolas e professores</h2>
@@ -256,11 +259,11 @@ function Index() {
           <dl className="mt-6 grid gap-5 md:grid-cols-2">
             {([
               ["Definição", "Matrículas em cursos técnicos por escola, curso e forma de oferta, na data de referência do Censo Escolar."],
-              ["Fonte", "Inep — Censo Escolar da Educação Básica 2025, Tabela de Cursos Técnicos (arquivo Tabela_Curso_Tecnico_2025_V2)."],
+              ["Fonte", "Inep — Censo Escolar: suplementos de cursos técnicos e microdados da Educação Básica 2023 e 2024; Tabelas do Censo 2025."],
               ["Universo", "Todas as redes (federal, estadual, municipal e privada), 27 UFs."],
-              ["Ano de referência", "2025"],
+              ["Anos de referência", "2023, 2024 e 2025 (série histórica); demais quadros em 2025"],
               ["Modalidades", "Integrado ao ensino médio; Concomitante; Subsequente; Concomitante intercomplementar; Integrado à EJA; Curso Normal/Magistério."],
-              ["Limitações", "Professores são contados por escola: quem dá aula em mais de uma escola entra mais de uma vez. A base de professores não informa eixo nem a modalidade integrada. Apenas um ano disponível, por isso não há série histórica. O Curso Normal/Magistério aparece como área própria, fora dos eixos do CNCT."],
+              ["Limitações", "Professores são contados por escola: quem dá aula em mais de uma escola entra mais de uma vez. A base de professores não informa eixo nem a modalidade integrada. Em 2023 e 2024 os totais de escolas, professores e turmas vêm dos microdados da Educação Básica; em 2025, das tabelas do Censo 2025, o que pode explicar parte das diferenças entre anos. O Curso Normal/Magistério aparece como área própria, fora dos eixos do CNCT."],
             ] as const).map(([k, v]) => (
               <div key={k} className={k === "Limitações" || k === "Definição" ? "md:col-span-2" : ""}>
                 <dt className="text-sm font-semibold">{k}</dt>
@@ -272,7 +275,7 @@ function Index() {
       </main>
 
       <footer className="border-t py-6 text-center text-xs text-muted-foreground">
-        Observatório EPT · Fonte: Inep, Censo Escolar 2025
+        Observatório EPT · Fonte: Inep, Censo Escolar 2023, 2024 e 2025
       </footer>
     </div>
   );
