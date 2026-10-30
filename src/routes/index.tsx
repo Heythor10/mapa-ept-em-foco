@@ -4,6 +4,7 @@ import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAx
 import { REDES, UFS } from "@/data/schema";
 import { LINHAS, MODALIDADES, UF_REDE, filtrarUfRede, somarCampo, agrupar, comparar, filtrar, somar, type FiltroCenso } from "@/lib/censo";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Historico } from "@/components/Historico";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -136,6 +137,8 @@ function Index() {
             </div>
           ))}
         </section>
+
+        <Historico f={f} />
 
         <section className="rounded-lg border bg-card p-5">
           <h2 className="text-xl font-semibold">Escolas e professores</h2>
