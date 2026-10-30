@@ -5,13 +5,14 @@ import { REDES, UFS } from "@/data/schema";
 import { LINHAS, MODALIDADES, UF_REDE, filtrarUfRede, somarCampo, agrupar, comparar, filtrar, somar, type FiltroCenso } from "@/lib/censo";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Historico } from "@/components/Historico";
+import { IdebEpt } from "@/components/IdebEpt";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Observatório de Indicadores da EPT" },
-      { name: "description", content: "Matrículas em cursos técnicos no Censo Escolar 2025: compare estados, redes, eixos tecnológicos e modalidades." },
-      { property: "og:title", content: "Observatório de Indicadores da EPT" },
+      { title: "Indicadores da EPT — Censo Escolar e IDEB" },
+      { name: "description", content: "Indicadores da EPT com Censo Escolar 2023–2025 e IDEB 2023/2025: matrículas, eixos, modalidades e IDEB de escolas com e sem EPT." },
+      { property: "og:title", content: "Indicadores da EPT — Censo Escolar e IDEB" },
       { property: "og:description", content: "Matrículas da Educação Profissional Técnica no Censo Escolar 2025, por estado, rede, eixo e modalidade." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -90,10 +91,10 @@ function Index() {
         <section className="max-w-3xl">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Transparência · Dados abertos</p>
           <h1 className="mt-3 text-3xl font-semibold leading-tight md:text-5xl">
-            Observatório de Indicadores da Educação Profissional e Tecnológica
+            Indicadores da Educação Profissional e Tecnológica
           </h1>
           <p className="mt-4 text-base text-muted-foreground md:text-lg">
-            Matrículas em cursos técnicos no Censo Escolar 2025, por estado, rede de ensino, eixo tecnológico e modalidade de oferta.
+            Censo Escolar 2023, 2024 e 2025 e IDEB 2023 e 2025 (Inep): matrículas, escolas, professores e turmas da EPT por estado, rede, eixo tecnológico e modalidade, comparadas ao ensino médio, e o IDEB das escolas com e sem cursos técnicos.
           </p>
         </section>
 
@@ -139,6 +140,7 @@ function Index() {
         </section>
 
         <Historico f={f} />
+        <IdebEpt f={f} />
 
         <section className="rounded-lg border bg-card p-5">
           <h2 className="text-xl font-semibold">Escolas e professores</h2>
