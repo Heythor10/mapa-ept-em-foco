@@ -73,7 +73,6 @@ function Index() {
   const porEixo = useMemo(() => agrupar(rows, "eixo"), [rows]);
   const porRede = useMemo(() => agrupar(rows, "rede"), [rows]);
   const comp = useMemo(() => (f.ufs.length >= 2 ? comparar(rows, f.ufs, quebra) : []), [rows, f.ufs, quebra]);
-  const destaque = porUf.filter((r) => f.ufs.length === 0 || f.ufs.includes(r.uf as never) || f.ufs.includes(r.nome));
 
   return (
     <div className="min-h-screen">
@@ -191,7 +190,6 @@ function Index() {
                 </li>
               ))}
             </ul>
-            <span className="hidden">{destaque.length}</span>
           </div>
         </section>
 
