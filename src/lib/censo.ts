@@ -38,3 +38,13 @@ export function comparar(rows: Linha[], ufs: string[], chave: "rede" | "eixo" | 
     return o;
   });
 }
+
+import ufrede from "@/data/censo2025-ufrede.json";
+export type LinhaUfRede = { uf: string; rede: string; escolas: number; cursos: number; docentes: number; conc: number; subs: number; misto: number; ct: number };
+export const UF_REDE = ufrede as LinhaUfRede[];
+export function filtrarUfRede(rows: LinhaUfRede[], ufs: string[], rede: string) {
+  return rows.filter((r) => (ufs.length === 0 || ufs.includes(r.uf)) && (rede === "todas" || r.rede === rede));
+}
+export function somarCampo(rows: LinhaUfRede[], k: Exclude<keyof LinhaUfRede, "uf" | "rede">) {
+  return rows.reduce((s, r) => s + r[k], 0);
+}
