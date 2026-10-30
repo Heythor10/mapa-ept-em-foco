@@ -82,7 +82,7 @@ function Index() {
       <header className="border-b bg-card/60">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
           <span className="font-serif text-lg font-semibold">Observatório EPT</span>
-          <span className="text-xs text-muted-foreground">Censo Escolar 2025 · Inep</span>
+          <span className="text-xs text-muted-foreground">Censo Escolar 2023–2025 · Inep</span>
         </div>
       </header>
 
@@ -275,7 +275,7 @@ function Index() {
       </main>
 
       <footer className="border-t py-6 text-center text-xs text-muted-foreground">
-        Observatório EPT · Fonte: Inep, Censo Escolar 2025
+        Observatório EPT · Fonte: Inep, Censo Escolar 2023, 2024 e 2025
       </footer>
     </div>
   );
