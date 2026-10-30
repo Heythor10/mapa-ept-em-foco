@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { REDES, UFS } from "@/data/schema";
-import { LINHAS, MODALIDADES, agrupar, comparar, filtrar, somar, type FiltroCenso } from "@/lib/censo";
+import { LINHAS, MODALIDADES, UF_REDE, filtrarUfRede, somarCampo, agrupar, comparar, filtrar, somar, type FiltroCenso } from "@/lib/censo";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/")({
@@ -72,6 +72,8 @@ function Index() {
   const porMod = useMemo(() => agrupar(rows, "modalidade"), [rows]);
   const porEixo = useMemo(() => agrupar(rows, "eixo"), [rows]);
   const porRede = useMemo(() => agrupar(rows, "rede"), [rows]);
+  const ur = useMemo(() => filtrarUfRede(UF_REDE, f.ufs, f.rede), [f.ufs, f.rede]);
+  const docMod = [["Concomitante", somarCampo(ur, "conc")], ["Subsequente", somarCampo(ur, "subs")], ["Concomitante e subsequente", somarCampo(ur, "misto")], ["Concomitante intercomplementar", somarCampo(ur, "ct")]].map(([nome, valor]) => ({ nome: nome as string, valor: valor as number }));
   const comp = useMemo(() => (f.ufs.length >= 2 ? comparar(rows, f.ufs, quebra) : []), [rows, f.ufs, quebra]);
 
   return (
@@ -133,6 +135,22 @@ function Index() {
               <p className="mt-2 text-xs text-muted-foreground">Censo Escolar 2025</p>
             </div>
           ))}
+        </section>
+
+        <section className="rounded-lg border bg-card p-5">
+          <h2 className="text-xl font-semibold">Escolas e professores</h2>
+          <p className="text-sm text-muted-foreground">{f.ufs.length ? f.ufs.join(", ") : "Brasil"} · {f.rede === "todas" ? "todas as redes" : `rede ${f.rede.toLowerCase()}`} · não muda com os filtros de eixo e modalidade</p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            {[["Escolas com curso técnico", somarCampo(ur, "escolas")], ["Cursos técnicos ofertados", somarCampo(ur, "cursos")], ["Professores da educação profissional técnica", somarCampo(ur, "docentes")]].map(([l, v]) => (
+              <div key={l as string} className="rounded-md border p-4">
+                <p className="text-sm text-muted-foreground">{l}</p>
+                <p className="mt-1 font-serif text-2xl font-semibold">{fmt(v as number)}</p>
+              </div>
+            ))}
+          </div>
+          <h3 className="mt-6 font-semibold">Professores por modalidade</h3>
+          <Barras data={docMod} alt={180} larg={190} />
+          <p className="mt-2 text-xs text-muted-foreground">Turmas: a planilha de turmas do Censo 2025 ainda não foi enviada.</p>
         </section>
 
         {comp.length > 0 && (
@@ -203,7 +221,7 @@ function Index() {
               ["Universo", "Todas as redes (federal, estadual, municipal e privada), 27 UFs."],
               ["Ano de referência", "2025"],
               ["Modalidades", "Integrado ao ensino médio; Concomitante; Subsequente; Concomitante intercomplementar; Integrado à EJA; Curso Normal/Magistério."],
-              ["Limitações", "Apenas um ano disponível, por isso não há série histórica. A base não traz docentes: o indicador de professores ficará indisponível até o envio de uma base do Inep com essa informação. O Curso Normal/Magistério aparece como área própria, fora dos eixos do CNCT."],
+              ["Limitações", "Professores são contados por escola: quem dá aula em mais de uma escola entra mais de uma vez. A base de professores não informa eixo nem a modalidade integrada. Apenas um ano disponível, por isso não há série histórica. O Curso Normal/Magistério aparece como área própria, fora dos eixos do CNCT."],
             ] as const).map(([k, v]) => (
               <div key={k} className={k === "Limitações" || k === "Definição" ? "md:col-span-2" : ""}>
                 <dt className="text-sm font-semibold">{k}</dt>
