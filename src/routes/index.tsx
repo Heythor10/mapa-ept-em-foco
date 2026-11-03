@@ -153,8 +153,29 @@ function Index() {
               </div>
             ))}
           </div>
-          <h3 className="mt-6 font-semibold">Professores por modalidade</h3>
-          <Barras data={docMod} alt={180} larg={190} />
+          <div className="mt-6 rounded-md border p-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="font-semibold">Professores por forma de oferta</h3>
+              <p className="text-xs text-muted-foreground">{somarCampo(ur, "docentes") ? (somarCampo(ur, "tec") / somarCampo(ur, "docentes")).toFixed(1).replace(".", ",") : "—"} matrículas técnicas por professor</p>
+            </div>
+            <ul className="mt-4 space-y-3">
+              {(() => {
+                const tot = docMod.reduce((s, d) => s + d.valor, 0);
+                return docMod.map((d) => (
+                  <li key={d.nome}>
+                    <div className="flex justify-between gap-2 text-sm">
+                      <span>{d.nome}</span>
+                      <span className="tabular-nums"><strong>{fmt(d.valor)}</strong> <span className="text-muted-foreground">· {pct(d.valor, tot)}</span></span>
+                    </div>
+                    <div className="mt-1 h-2 rounded-full bg-muted">
+                      <div className="h-2 rounded-full bg-primary" style={{ width: `${tot ? (d.valor / tot) * 100 : 0}%` }} />
+                    </div>
+                  </li>
+                ));
+              })()}
+            </ul>
+            <p className="mt-4 text-xs text-muted-foreground">Professores contados por escola: quem dá aula em mais de uma entra uma vez em cada. Professores do técnico integrado não são separados nesta base.</p>
+          </div>
         </section>
 
         <section className="rounded-lg border bg-card p-5">
