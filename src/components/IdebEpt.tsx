@@ -14,10 +14,13 @@ export function IdebEpt({ f }: { f: FiltroCenso }) {
   const sem = resumo(GRUPOS, f.ufs, f.rede, false);
   const porUf = useMemo(() => UFS.filter((u) => !f.ufs.length || f.ufs.includes(u)).map((u) => {
     const c = resumo(GRUPOS, [u], f.rede, true), s = resumo(GRUPOS, [u], f.rede, false);
-    return { uf: u, "Com EPT": c.m25 && Number(c.m25.toFixed(2)), "Sem EPT": s.m25 && Number(s.m25.toFixed(2)), dif: c.m25 !== null && s.m25 !== null ? c.m25 - s.m25 : null, avC: c.avanco, avS: s.avanco };
+    const d = (a: number | null, b: number | null) => (a !== null && b !== null ? a - b : null);
+    return { uf: u, "Com EPT": c.m25 && Number(c.m25.toFixed(2)), "Sem EPT": s.m25 && Number(s.m25.toFixed(2)), c, s, vC: d(c.m25, c.m23), vS: d(s.m25, s.m23) };
   }), [f.ufs, f.rede]);
   const top = destaques(f.ufs, f.rede, por);
   const privada = f.rede === "Privada";
+  const cor = (v: number | null) => (v === null || Math.abs(v) < 0.005 ? "" : v > 0 ? "text-primary" : "text-destructive");
+  const seta = (v: number | null) => (v === null || Math.abs(v) < 0.005 ? "" : v > 0 ? "▲ " : "▼ ");
 
   return (
     <section className="space-y-6 rounded-lg border bg-card p-5 md:p-8">
@@ -30,8 +33,8 @@ export function IdebEpt({ f }: { f: FiltroCenso }) {
       {privada ? <p className="text-sm text-muted-foreground">O Inep não divulga IDEB por escola da rede privada.</p> : <>
         <div className="grid gap-4 sm:grid-cols-3">
           {[
-            ["IDEB 2025 — com EPT", n1(com.m25), `${com.n25.toLocaleString("pt-BR")} escolas · 2023: ${n1(com.m23)}`],
-            ["IDEB 2025 — sem EPT", n1(sem.m25), `${sem.n25.toLocaleString("pt-BR")} escolas · 2023: ${n1(sem.m23)}`],
+            ["IDEB — com EPT", `${n1(com.m23)} → ${n1(com.m25)}`, `2023: ${com.n23.toLocaleString("pt-BR")} escolas · 2025: ${com.n25.toLocaleString("pt-BR")} escolas`],
+            ["IDEB — sem EPT", `${n1(sem.m23)} → ${n1(sem.m25)}`, `2023: ${sem.n23.toLocaleString("pt-BR")} escolas · 2025: ${sem.n25.toLocaleString("pt-BR")} escolas`],
             ["Avanço 2023→2025 nas mesmas escolas", `${n1(com.avanco, true)} × ${n1(sem.avanco, true)}`, `com EPT (${com.nd.toLocaleString("pt-BR")}) × sem EPT (${sem.nd.toLocaleString("pt-BR")})`],
           ].map(([l, v, d]) => (
             <div key={l} className="rounded-md border p-4">
@@ -57,11 +60,22 @@ export function IdebEpt({ f }: { f: FiltroCenso }) {
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-3 overflow-x-auto">
+          <h3 className="mt-6 font-semibold">IDEB por estado, 2023 e 2025</h3>
+          <p className="text-xs text-muted-foreground">▲ subiu · ▼ caiu de 2023 para 2025 (média de todas as escolas do grupo em cada ano)</p>
+          <div className="mt-2 overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="text-left text-xs uppercase text-muted-foreground"><tr><th className="py-1">UF</th><th>Diferença 2025</th><th>Avanço com EPT</th><th>Avanço sem EPT</th></tr></thead>
+              <thead className="text-left text-xs uppercase text-muted-foreground">
+                <tr><th rowSpan={2} className="py-1">UF</th><th colSpan={3} className="text-center">Com EPT</th><th colSpan={3} className="text-center">Sem EPT</th></tr>
+                <tr><th className="text-right">2023</th><th className="text-right">2025</th><th className="pr-3 text-right">Variação</th><th className="text-right">2023</th><th className="text-right">2025</th><th className="text-right">Variação</th></tr>
+              </thead>
               <tbody>{porUf.map((r) => (
-                <tr key={r.uf} className="border-t"><td className="py-1 font-medium">{r.uf}</td><td>{n1(r.dif, true)}</td><td>{n1(r.avC, true)}</td><td>{n1(r.avS, true)}</td></tr>
+                <tr key={r.uf} className="border-t">
+                  <td className="py-1 font-medium">{r.uf}</td>
+                  <td className="text-right">{n1(r.c.m23)}</td><td className="text-right">{n1(r.c.m25)}</td>
+                  <td className={`pr-3 text-right font-medium ${cor(r.vC)}`}>{seta(r.vC)}{n1(r.vC, true)}</td>
+                  <td className="text-right">{n1(r.s.m23)}</td><td className="text-right">{n1(r.s.m25)}</td>
+                  <td className={`text-right font-medium ${cor(r.vS)}`}>{seta(r.vS)}{n1(r.vS, true)}</td>
+                </tr>
               ))}</tbody>
             </table>
           </div>
