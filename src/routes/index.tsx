@@ -182,19 +182,16 @@ function Index() {
           <h2 className="text-xl font-semibold">EPT técnica × ensino médio</h2>
           <p className="text-sm text-muted-foreground">{f.ufs.length ? f.ufs.join(", ") : "Brasil"} · {f.rede === "todas" ? "todas as redes" : `rede ${f.rede.toLowerCase()}`}</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              ["Matrículas no ensino médio", fmt(somarCampo(ur, "em"))],
-              ["Matrículas em cursos técnicos", fmt(somarCampo(ur, "tec"))],
-              ["Técnico integrado em relação ao ensino médio", pct(somar(filtrar(LINHAS, { ...f, eixo: "todos", modalidade: "Integrado" })), somarCampo(ur, "em"))],
-              ["Turmas técnicas por turma de ensino médio", pct(somarCampo(ur, "turmas"), somarCampo(ur, "turmas_em"))],
-            ].map(([l, v]) => (
-              <div key={l} className="rounded-md border p-4">
-                <p className="text-sm text-muted-foreground">{l}</p>
-                <p className="mt-1 font-serif text-2xl font-semibold">{v}</p>
-              </div>
-            ))}
-          </div>
-          <p className="mt-3 text-xs text-muted-foreground">Os cursos técnicos incluem alunos que já concluíram o ensino médio (subsequente), por isso não são uma parte do ensino médio. O integrado é a parcela que de fato está dentro dele.</p>
+            {(() => {
+              const em = somarCampo(ur, "em");
+              const integ = somar(filtrar(LINHAS, { ...f, eixo: "todos", modalidade: "Integrado" }));
+              return [
+                ["Matrículas no ensino médio (EM)", fmt(em)],
+                ["Matrículas em cursos técnicos (ET)", fmt(somarCampo(ur, "tec"))],
+                ["Matrículas no técnico integrado ao EM", fmt(integ)],
+                ["Proporção do EM que faz técnico integrado", pct(integ, em)],
+              ];
+            })().map(([l, v]) => (
         </section>
 
         {comp.length > 0 && (
