@@ -156,7 +156,7 @@ function Index() {
           <div className="mt-6 rounded-md border p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="font-semibold">Professores por forma de oferta</h3>
-              <p className="text-xs text-muted-foreground">{somarCampo(ur, "docentes") ? (somarCampo(ur, "tec") / somarCampo(ur, "docentes")).toFixed(1).replace(".", ",") : "—"} matrículas técnicas por professor</p>
+              <p className="text-xs text-muted-foreground">quantidade e participação no total</p>
             </div>
             <ul className="mt-4 space-y-3">
               {(() => {
