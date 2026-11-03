@@ -192,6 +192,13 @@ function Index() {
                 ["Proporção do EM que faz técnico integrado", pct(integ, em)],
               ];
             })().map(([l, v]) => (
+              <div key={l} className="rounded-md border p-4">
+                <p className="text-sm text-muted-foreground">{l}</p>
+                <p className="mt-1 font-serif text-2xl font-semibold">{v}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">O ET soma todas as formas de oferta (integrado, concomitante, subsequente e outras). Só o técnico integrado está dentro do EM; quem faz subsequente já concluiu o ensino médio.</p>
         </section>
 
         {comp.length > 0 && (
