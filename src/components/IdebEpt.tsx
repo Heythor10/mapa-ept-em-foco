@@ -4,7 +4,11 @@ import { UFS } from "@/data/schema";
 import { GRUPOS, destaques, resumo } from "@/lib/ideb";
 import type { FiltroCenso } from "@/lib/censo";
 
-const n1 = (v: number | null, sinal = false) => (v === null ? "—" : `${sinal && v > 0 ? "+" : ""}${v.toFixed(2).replace(".", ",")}`);
+const n1 = (v: number | null, sinal = false) => {
+  if (v === null) return "—";
+  const arredondado = Math.abs(v) < 0.005 ? 0 : v;
+  return `${sinal && arredondado > 0 ? "+" : ""}${arredondado.toFixed(2).replace(".", ",")}`;
+};
 const tip = { background: "var(--card)", border: "1px solid var(--border)" };
 
 export function IdebEpt({ f }: { f: FiltroCenso }) {
