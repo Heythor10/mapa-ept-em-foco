@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { UFS } from "@/data/schema";
 import { GRUPOS, destaques, resumo } from "@/lib/ideb";
-import type { FiltroCenso } from "@/lib/censo";
+import { UF_REDE, filtrarUfRede, somarCampo, type FiltroCenso } from "@/lib/censo";
 
 const n1 = (v: number | null, sinal = false) => {
   if (v === null) return "—";
@@ -48,6 +48,18 @@ export function IdebEpt({ f }: { f: FiltroCenso }) {
             </div>
           ))}
         </div>
+
+        {(() => {
+          const ur = filtrarUfRede(UF_REDE, f.ufs, f.rede).filter((r) => r.rede !== "Privada");
+          const total = somarCampo(ur, "escolas_em");
+          const comIdeb = com.n25 + sem.n25;
+          return (
+            <div className="rounded-md border-l-4 border-primary bg-muted/40 p-4 text-sm">
+              <p><strong>{comIdeb.toLocaleString("pt-BR")}</strong> escolas públicas tiveram IDEB 2025 divulgado, de <strong>{total.toLocaleString("pt-BR")}</strong> escolas públicas com ensino médio no Censo Escolar 2025{total ? ` (${((comIdeb / total) * 100).toFixed(1).replace(".", ",")}%)` : ""}.</p>
+              <p className="mt-1 text-xs text-muted-foreground">Por que a diferença: o Inep só calcula o IDEB da escola que atinge o mínimo de alunos participantes no Saeb (em geral 10 estudantes e 80% de participação). Escolas pequenas, novas ou com baixa adesão aparecem no Censo, mas ficam sem IDEB.</p>
+            </div>
+          );
+        })()}
 
         <div>
           <h3 className="font-semibold">IDEB 2025 por estado: com EPT × sem EPT</h3>
