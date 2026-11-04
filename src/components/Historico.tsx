@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ANOS, EIXO_TIC, HIST, HIST_UR, filtrar, serieAnual, serieUfRede, somar, variacao, type FiltroCenso, type LinhaAno } from "@/lib/censo";
+import { EptEmDestaque } from "@/components/EptEmDestaque";
 
 const fmt = (n: number) => n.toLocaleString("pt-BR");
 const pctTxt = (v: number | null) => (v === null ? "—" : `${v > 0 ? "+" : ""}${v.toFixed(1).replace(".", ",")}%`);
@@ -26,7 +27,7 @@ export function Historico({ f }: { f: FiltroCenso }) {
 
   const evol = ANOS.map((ano, i) => ({ ano: String(ano), "Cursos técnicos": tec[i]!.valor }));
   const emComp = ANOS.map((ano, i) => ({
-    ano: String(ano), "Ensino médio": ur[i]!.em, "Cursos técnicos": ur[i]!.tec, "Técnico integrado": integ[i]!.valor,
+    ano: String(ano), "Estudantes de EM": ur[i]?.em ?? 0, "Estudantes de cursos técnicos": ur[i]?.tec ?? 0, "Estudantes do técnico integrado ao EM": integ[i]?.valor ?? 0,
   }));
   const eixosAno = useMemo(() => {
     const r = filtrar(HIST, { ...f, eixo: "todos" }) as LinhaAno[];
@@ -72,11 +73,7 @@ export function Historico({ f }: { f: FiltroCenso }) {
       <section className="rounded-lg border bg-card p-5">
         <h2 className="text-xl font-semibold">EPT × ensino médio ao longo do tempo</h2>
         <p className="text-sm text-muted-foreground">{local} · técnico integrado como parte do ensino médio</p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          {ANOS.map((ano, i) => (
-            <Cartao key={ano} l={`Técnico integrado no ensino médio · ${ano}`} v={`${share(integ[i]!.valor, ur[i]!.em).toFixed(1).replace(".", ",")}%`} d={`${fmt(integ[i]!.valor)} de ${fmt(ur[i]!.em)}`} />
-          ))}
-        </div>
+        <EptEmDestaque f={f} />
         <div className="mt-6 h-72">
           <ResponsiveContainer>
             <BarChart data={emComp} margin={{ left: 8, right: 16 }}>
@@ -85,12 +82,13 @@ export function Historico({ f }: { f: FiltroCenso }) {
               <YAxis fontSize={11} stroke="var(--muted-foreground)" tickFormatter={(x) => fmt(x)} width={80} />
               <Tooltip formatter={(x: number) => fmt(x)} contentStyle={tip} />
               <Legend />
-              <Bar dataKey="Ensino médio" fill="var(--chart-3)" />
-              <Bar dataKey="Cursos técnicos" fill="var(--chart-1)" />
-              <Bar dataKey="Técnico integrado" fill="var(--accent)" />
+              <Bar dataKey="Estudantes de EM" fill="var(--chart-3)" />
+              <Bar dataKey="Estudantes de cursos técnicos" fill="var(--chart-1)" />
+              <Bar dataKey="Estudantes do técnico integrado ao EM" fill="var(--accent)" />
             </BarChart>
           </ResponsiveContainer>
         </div>
+        <p className="mt-2 text-xs text-muted-foreground">Unidade: matrículas, não estudantes únicos. Comparativo por estado e rede; todas as áreas e modalidades dos cursos técnicos.</p>
       </section>
 
       <section className="rounded-lg border bg-card p-5">
