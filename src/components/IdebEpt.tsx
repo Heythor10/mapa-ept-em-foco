@@ -4,7 +4,11 @@ import { UFS } from "@/data/schema";
 import { GRUPOS, destaques, resumo } from "@/lib/ideb";
 import type { FiltroCenso } from "@/lib/censo";
 
-const n1 = (v: number | null, sinal = false) => (v === null ? "—" : `${sinal && v > 0 ? "+" : ""}${v.toFixed(2).replace(".", ",")}`);
+const n1 = (v: number | null, sinal = false) => {
+  if (v === null) return "—";
+  const arredondado = Math.abs(v) < 0.005 ? 0 : v;
+  return `${sinal && arredondado > 0 ? "+" : ""}${arredondado.toFixed(2).replace(".", ",")}`;
+};
 const tip = { background: "var(--card)", border: "1px solid var(--border)" };
 
 export function IdebEpt({ f }: { f: FiltroCenso }) {
@@ -60,23 +64,23 @@ export function IdebEpt({ f }: { f: FiltroCenso }) {
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <h3 className="mt-6 font-semibold">IDEB por estado, 2023 e 2025</h3>
-          <p className="text-xs text-muted-foreground">▲ subiu · ▼ caiu de 2023 para 2025 (média de todas as escolas do grupo em cada ano)</p>
+          <h3 className="mt-6 font-semibold">IDEB 2025: escolas com EPT × sem EPT</h3>
+          <p className="text-xs text-muted-foreground">Diferença em pontos de IDEB (com EPT − sem EPT). ▲ com EPT acima · ▼ com EPT abaixo.</p>
           <div className="mt-2 overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-left text-xs uppercase text-muted-foreground">
-                <tr><th rowSpan={2} className="py-1">UF</th><th colSpan={3} className="text-center">Com EPT</th><th colSpan={3} className="text-center">Sem EPT</th></tr>
-                <tr><th className="text-right">2023</th><th className="text-right">2025</th><th className="pr-3 text-right">Variação</th><th className="text-right">2023</th><th className="text-right">2025</th><th className="text-right">Variação</th></tr>
+                <tr><th className="py-2 pr-3">UF</th><th className="px-3 text-right">Com EPT (2025)</th><th className="px-3 text-right">Sem EPT (2025)</th><th className="pl-3 text-right">Diferença (com − sem)</th></tr>
               </thead>
-              <tbody>{porUf.map((r) => (
+              <tbody>{porUf.map((r) => {
+                const diferenca = r.c.m25 !== null && r.s.m25 !== null ? r.c.m25 - r.s.m25 : null;
+                return (
                 <tr key={r.uf} className="border-t">
-                  <td className="py-1 font-medium">{r.uf}</td>
-                  <td className="text-right">{n1(r.c.m23)}</td><td className="text-right">{n1(r.c.m25)}</td>
-                  <td className={`pr-3 text-right font-medium ${cor(r.vC)}`}>{seta(r.vC)}{n1(r.vC, true)}</td>
-                  <td className="text-right">{n1(r.s.m23)}</td><td className="text-right">{n1(r.s.m25)}</td>
-                  <td className={`text-right font-medium ${cor(r.vS)}`}>{seta(r.vS)}{n1(r.vS, true)}</td>
+                  <td className="py-2 pr-3 font-medium">{r.uf}</td>
+                  <td className="px-3 text-right tabular-nums">{n1(r.c.m25)}</td>
+                  <td className="px-3 text-right tabular-nums">{n1(r.s.m25)}</td>
+                  <td className={`pl-3 text-right font-medium tabular-nums ${cor(diferenca)}`}>{seta(diferenca)}{n1(diferenca, true)}</td>
                 </tr>
-              ))}</tbody>
+              );})}</tbody>
             </table>
           </div>
         </div>

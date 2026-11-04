@@ -6,6 +6,7 @@ import { LINHAS, MODALIDADES, UF_REDE, filtrarUfRede, somarCampo, agrupar, compa
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Historico } from "@/components/Historico";
 import { IdebEpt } from "@/components/IdebEpt";
+import { EptEmDestaque } from "@/components/EptEmDestaque";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -202,15 +203,14 @@ function Index() {
         <section className="rounded-lg border bg-card p-5">
           <h2 className="text-xl font-semibold">EPT técnica × ensino médio</h2>
           <p className="text-sm text-muted-foreground">{f.ufs.length ? f.ufs.join(", ") : "Brasil"} · {f.rede === "todas" ? "todas as redes" : `rede ${f.rede.toLowerCase()}`}</p>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
             {(() => {
               const em = somarCampo(ur, "em");
               const integ = somar(filtrar(LINHAS, { ...f, eixo: "todos", modalidade: "Integrado" }));
               return [
-                ["Matrículas no ensino médio (EM)", fmt(em)],
-                ["Matrículas em cursos técnicos (ET)", fmt(somarCampo(ur, "tec"))],
-                ["Matrículas no técnico integrado ao EM", fmt(integ)],
-                ["Proporção do EM que faz técnico integrado", pct(integ, em)],
+                ["Estudantes de EM", fmt(em)],
+                ["Estudantes de cursos técnicos", fmt(somarCampo(ur, "tec"))],
+                ["Estudantes do técnico integrado ao EM", fmt(integ)],
               ];
             })().map(([l, v]) => (
               <div key={l} className="rounded-md border p-4">
@@ -219,7 +219,8 @@ function Index() {
               </div>
             ))}
           </div>
-          <p className="mt-3 text-xs text-muted-foreground">O ET soma todas as formas de oferta (integrado, concomitante, subsequente e outras). Só o técnico integrado está dentro do EM; quem faz subsequente já concluiu o ensino médio.</p>
+          <EptEmDestaque f={f} />
+          <p className="mt-2 text-xs text-muted-foreground">Valores de 2025 em matrículas, não estudantes únicos. Comparativo por estado e rede; todas as áreas e modalidades dos cursos técnicos.</p>
         </section>
 
         {comp.length > 0 && (

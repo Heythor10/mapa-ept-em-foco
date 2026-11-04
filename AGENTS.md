@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Reuse EptEmDestaque for the EPT-to-secondary-school temporal insight so both comparison sections use the same official series and filter scope.
