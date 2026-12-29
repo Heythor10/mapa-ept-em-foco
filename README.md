@@ -76,3 +76,29 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Painel no GitHub Pages
+
+O painel mantém os filtros, gráficos e dados oficiais, mas é servido como arquivos estáticos, sem servidor ou credenciais. A consulta extra ao GitHub foi removida.
+
+1. No Lovable pelo celular, use **+ → Project → GitHub → Connect** para sincronizar o código.
+2. No repositório do GitHub, abra **Settings → Pages → Build and deployment → Source → GitHub Actions**.
+3. Na aba **Actions**, escolha **Publicar Observatório no GitHub Pages → Run workflow → main → Run workflow**.
+4. Quando terminar, **Settings → Pages → Visit site** abre o painel, não o código. O endereço também aparece no resultado da etapa de publicação.
+
+**Disponibilidade:** no GitHub Free, Pages exige repositório público. Não torne o repositório público sem revisar seu conteúdo e decidir que pode ser exposto. Um repositório privado exige plano do GitHub compatível com Pages. Mesmo com repositório privado, o site Pages normalmente é público.
+
+### Atualizar e adicionar páginas
+
+As alterações enviadas para `main` republicam o site automaticamente. Os dados do Censo/IDEB estão em `src/data`; substitua-os apenas por fontes oficiais compatíveis com a estrutura atual e confira os testes. Novos anos precisam ser incorporados também aos cálculos e textos que usam 2025 como referência.
+
+Para novas páginas, use o padrão existente de rotas em `src/routes`, adicione links pelo TanStack Router e inclua cada novo caminho público em `tanstackStart.pages` no `vite.config.ts`. O GitHub Pages não executa funções de servidor, sign-in ou gravações em banco.
+
+### Gerar localmente
+
+```sh
+bun install --frozen-lockfile
+VITE_PAGES_BASE_PATH=/nome-do-repositorio/ bun run build:pages
+```
+
+Publique **somente `dist-pages`**. O endereço de subpasta é configurado automaticamente pelo workflow; não é preciso escrever o nome do usuário ou do repositório no código.
