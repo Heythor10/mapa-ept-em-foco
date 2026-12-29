@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { REDES, UFS } from "@/data/schema";
@@ -84,7 +84,10 @@ function Index() {
       <header className="border-b bg-card/60">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
           <span className="font-serif text-lg font-semibold">Observatório EPT</span>
-          <span className="text-xs text-muted-foreground">Censo Escolar 2023–2025 · Inep</span>
+          <div className="flex items-center gap-3">
+            <span className="hidden text-xs text-muted-foreground sm:inline">Censo Escolar 2023–2025 · Inep</span>
+            <Link to="/github" className="text-xs font-medium text-primary underline-offset-4 hover:underline">GitHub</Link>
+          </div>
         </div>
       </header>
 

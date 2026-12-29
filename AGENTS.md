@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Reuse EptEmDestaque for the EPT-to-secondary-school temporal insight so both comparison sections use the same official series and filter scope.
+- GitHub API calls stay in src/lib/github.functions.ts and github.server.ts through the connector gateway; only public repository data may be returned, so credentials and private repository metadata never reach the browser.
